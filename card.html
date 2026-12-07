@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 奶蛙圣诞贺卡 2026</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 8%, #16233c 0%, #0a1020 45%, #04060d 100%);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    user-select: none;
+  }
+
+  /* 背景雪 / 星 */
+  .flake { position: fixed; top: -24px; color: #fff; opacity: .75; pointer-events: none; animation: fall linear infinite; }
+  @keyframes fall {
+    0%   { transform: translateY(-8vh) translateX(0) rotate(0); }
+    100% { transform: translateY(112vh) translateX(30px) rotate(360deg); }
+  }
+  .star-dot { position: fixed; background: #fff; border-radius: 50%; animation: tw 3.4s infinite ease-in-out; }
+  @keyframes tw { 0%,100% { opacity:.12; } 50% { opacity:.9; } }
+
+  /* ================= 舞台 ================= */
+  #envWrap {
+    position: absolute; left: 50%; top: 50%; width: 780px; height: 1100px;
+    transform: translate(-50%,-50%);
+  }
+
+  .env-title { position: absolute; left: 0; right: 0; top: 170px; text-align: center; pointer-events: none; }
+  .env-title .et1 { font-size: 15px; letter-spacing: 8px; color: #ffd98a; opacity: .85; }
+  .env-title .et2 {
+    margin-top: 10px; font-size: 64px; font-weight: 800; letter-spacing: 12px;
+    background: linear-gradient(180deg, #fffbe6 0%, #ffdf8a 45%, #d99b26 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 20px rgba(255,190,80,.45));
+  }
+  .env-title .et3 { margin-top: 12px; font-size: 15px; color: #9fb3d4; letter-spacing: 5px; }
+
+  /* ---------- 信封 ---------- */
+  #envelope {
+    position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%);
+    width: 640px; height: 410px; z-index: 20; cursor: pointer;
+    filter: drop-shadow(0 30px 60px rgba(0,0,0,.65));
+  }
+  .env-back {
+    position: absolute; inset: 0; border-radius: 16px;
+    background: linear-gradient(180deg, #6d0f14, #47080c);
+  }
+  .env-body {
+    position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(180deg, #a81a22 0%, #8a1219 60%, #6d0d13 100%);
+  }
+  .env-body::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(to bottom right, transparent 49.5%, rgba(0,0,0,.20) 50%, transparent 50.5%),
+      linear-gradient(to bottom left,  transparent 49.5%, rgba(0,0,0,.20) 50%, transparent 50.5%);
+  }
+  .env-body::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%;
+    background: linear-gradient(180deg, rgba(255,220,160,.10), rgba(255,220,160,0));
+  }
+  .env-flap {
+    position: absolute; left: 0; top: 0; width: 100%; height: 54%; z-index: 3;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    background: linear-gradient(180deg, #f07070 0%, #d33a3f 50%, #b12228 100%);
+    transform-origin: top center;
+    transition: transform .75s cubic-bezier(.5,0,.15,1);
+    backface-visibility: hidden;
+  }
+  .env-flap::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%);
+  }
+  .opened .env-flap { transform: rotateX(180deg); }
+  .opened .env-title { opacity: 0; transition: opacity .4s; }
+
+  .seal {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    width: 92px; height: 92px; border-radius: 50%; z-index: 4;
+    background: radial-gradient(circle at 36% 30%, #ff7b7b, #b81f28 60%, #79101a);
+    box-shadow: 0 8px 18px rgba(0,0,0,.55), inset 0 0 14px rgba(255,255,255,.28);
+    display: flex; align-items: center; justify-content: center;
+    color: #ffe6c8; font-size: 38px; font-weight: 800; line-height: 1;
+    transition: transform .4s ease, opacity .4s ease;
+  }
+  .opened .seal { transform: translate(-50%,-50%) scale(.4); opacity: 0; }
+
+
+  /* ---------- 卡片 ---------- */
+  #cardStage {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%,-50%) translateY(300px) scale(.26);
+    z-index: 1; opacity: 0;
+  }
+  #envelope { transition: opacity .55s ease .45s; }
+  .opened #envelope { opacity: .0; pointer-events: none; }
+  @keyframes cardOut {
+    0%   { opacity: 0;  transform: translate(-50%,-50%) translateY(300px) scale(.26); }
+    20%  { opacity: 1; }
+    60%  { transform: translate(-50%,-50%) translateY(-46px) scale(1.04); }
+    100% { opacity: 1; transform: translate(-50%,-50%) translateY(0) scale(1); }
+  }
+
+  .card {
+    position: relative; width: 780px; height: 1100px;
+    transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(.45,.05,.25,1);
+    cursor: pointer;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+
+  .face {
+    position: absolute; inset: 0; border-radius: 26px;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+    background: radial-gradient(130% 80% at 50% -10%, #1d2c4a 0%, #0d1426 55%, #070a14 100%);
+    border: 1.4px solid rgba(255,214,130,.38);
+    box-shadow: 0 36px 90px rgba(0,0,0,.72), inset 0 0 80px rgba(255,200,120,.07);
+  }
+  .face::after {
+    content: ''; position: absolute; inset: 16px; border-radius: 16px;
+    border: 1px solid rgba(255,214,130,.26); pointer-events: none;
+  }
+  .back { transform: rotateY(180deg); }
+
+  /* 封面 */
+  .merry { position: absolute; left: 0; right: 0; top: 46px; text-align: center;
+           font-size: 15px; letter-spacing: 9px; color: #ffd98a; opacity: .9; }
+  .happy {
+    position: absolute; left: 0; right: 0; top: 74px; text-align: center;
+    font-size: 62px; font-weight: 800; letter-spacing: 6px;
+    background: linear-gradient(180deg, #fffbe6 0%, #ffdf8a 42%, #e0a12a 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(255,190,80,.45));
+  }
+  .sub { position: absolute; left: 0; right: 0; top: 160px; text-align: center;
+         font-size: 14px; color: #9fb3d4; letter-spacing: 3px; }
+
+  svg.tree { position: absolute; left: 50%; transform: translateX(-50%); top: 176px; }
+
+  .orn { position: absolute; transform-origin: 50% 0; animation: swing 4s ease-in-out infinite; }
+  @keyframes swing { 0%,100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.2deg); } }
+  .orn .str { width: 1.2px; margin: 0 auto; background: linear-gradient(180deg, rgba(255,240,190,.1), rgba(255,240,190,.85)); }
+  .orn .hook { width: 8px; height: 8px; margin: -4px auto 0; border-radius: 50%;
+               background: radial-gradient(circle at 34% 30%, #fffbe6, #e8c766 55%, #9a7420);
+               box-shadow: 0 0 7px rgba(255,225,130,.95); }
+  .orn img { display: block; width: 100%; height: auto;
+             filter: drop-shadow(0 4px 7px rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(255,220,140,.35)); }
+
+  .hero { position: absolute; left: 50%; transform: translateX(-50%); bottom: 150px; width: 162px; }
+  .hero img { width: 100%; display: block; filter: drop-shadow(0 14px 26px rgba(0,0,0,.6)); }
+  .hat { position: absolute; left: 50%; top: -58px; width: 116px; transform: translateX(-50%) rotate(-8deg);
+         filter: drop-shadow(0 4px 8px rgba(0,0,0,.45)); }
+
+  .cover-line { position: absolute; left: 50%; transform: translateX(-50%); bottom: 200px;
+                width: 160px; height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(255,215,130,.65), transparent); }
+  .bless { position: absolute; left: 0; right: 0; bottom: 96px; text-align: center;
+           color: #e8eefb; font-size: 17px; line-height: 2; letter-spacing: 1.2px;
+           text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .sign { position: absolute; right: 56px; bottom: 52px; color: #ffd98a; font-size: 14px;
+          letter-spacing: 2px; opacity: .9; }
+
+  /* 内页 */
+  .inner-title {
+    position: absolute; left: 0; right: 0; top: 88px; text-align: center;
+    font-size: 34px; font-weight: 800; letter-spacing: 4px;
+    background: linear-gradient(180deg, #fffbe6, #ffdf8a 55%, #e0a12a);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .inner-line { position: absolute; left: 50%; transform: translateX(-50%); top: 150px; width: 120px; height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(255,215,130,.7), transparent); }
+  .inner-text { position: absolute; left: 92px; right: 92px; top: 168px;
+                color: #dfe8f8; font-size: 16px; line-height: 1.92; letter-spacing: 1.3px; text-align: justify; }
+  .inner-text b { color: #ffd98a; }
+  .inner-hero { position: absolute; left: 50%; transform: translateX(-50%); bottom: 116px; width: 122px; }
+  .inner-hero img { width: 100%; display: block; filter: drop-shadow(0 12px 24px rgba(0,0,0,.6)); }
+  .inner-sign { position: absolute; right: 92px; bottom: 88px; z-index: 3; color: #ffd98a; font-size: 15px;
+                letter-spacing: 2px; text-align: right; line-height: 1.9; }
+  .wax {
+    position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%);
+    width: 62px; height: 62px; border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #ff6b6b, #b81f28 62%, #7d1119);
+    box-shadow: 0 6px 16px rgba(0,0,0,.5), inset 0 0 10px rgba(255,255,255,.25);
+    display: flex; align-items: center; justify-content: center;
+    color: #ffe3c2; font-size: 24px; font-weight: 800;
+  }
+
+  /* 愿望券 */
+  .coupon-head {
+    position: absolute; left: 0; right: 0; top: 556px; text-align: center;
+    font-size: 13px; letter-spacing: 4px; color: #ffd98a; opacity: .85;
+  }
+  .coupons {
+    position: absolute; left: 62px; right: 62px; top: 588px;
+    display: flex; gap: 12px; justify-content: space-between;
+  }
+  .coupon {
+    position: relative; flex: 1; padding: 12px 9px 10px; border-radius: 10px;
+    background: linear-gradient(180deg, #fff8e4, #ffe6b4);
+    border: 1.4px dashed rgba(150,100,20,.55);
+    color: #5a3a12; text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,.35);
+  }
+  .coupon::before, .coupon::after {
+    content: ''; position: absolute; top: 50%; width: 14px; height: 14px;
+    margin-top: -7px; border-radius: 50%; background: #0b1020;
+  }
+  .coupon::before { left: -7px; }
+  .coupon::after { right: -7px; }
+  .coupon:nth-child(1) { transform: rotate(-1.6deg); }
+  .coupon:nth-child(2) { transform: rotate(.8deg); }
+  .coupon:nth-child(3) { transform: rotate(-.6deg); }
+  .c-no { font-size: 10px; letter-spacing: 2px; opacity: .6; }
+  .c-name { margin-top: 6px; font-size: 19px; font-weight: 800; letter-spacing: 1px; }
+  .c-desc { margin-top: 6px; font-size: 11.5px; opacity: .8; line-height: 1.6; }
+  .c-foot { margin-top: 8px; font-size: 10.5px; letter-spacing: 1px; opacity: .55;
+            border-top: 1px dashed rgba(150,100,20,.35); padding-top: 6px; }
+
+  .inner-ps {
+    position: absolute; left: 92px; right: 210px; top: 752px;
+    color: #b9c8e0; font-size: 14.5px; line-height: 1.95; letter-spacing: 1.1px;
+  }
+  .inner-ps::before { content: ''; }
+
+  .stamp {
+    position: absolute; right: 74px; bottom: 196px; width: 96px; height: 96px;
+    border: 2px solid rgba(255,120,120,.55); border-radius: 50%;
+    color: rgba(255,140,140,.75); font-size: 12px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transform: rotate(-14deg); letter-spacing: 1px; line-height: 1.5;
+    text-align: center;
+  }
+  .stamp::after {
+    content: 'MERRY XMAS'; position: absolute; bottom: 14px; font-size: 8px;
+    letter-spacing: 1px; opacity: .8;
+  }
+
+  /* 控件 */
+  #hint {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    color: #8fa2bd; font-size: 13px; letter-spacing: 2px;
+    background: rgba(8,14,26,.6); padding: 6px 16px; border-radius: 14px;
+    border: 1px solid rgba(140,170,210,.2); white-space: nowrap;
+  }
+  #musicBtn, #closeBtn {
+    position: fixed; top: 18px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    font-size: 14px; font-weight: 700; color: #e8eefb;
+    background: rgba(12,20,36,.75); border: 1.2px solid rgba(255,215,140,.4);
+    backdrop-filter: blur(6px); z-index: 200;
+  }
+  #musicBtn { right: 18px; }
+  #closeBtn { left: 18px; display: none; }
+  #musicBtn:hover, #closeBtn:hover { border-color: rgba(255,225,150,.85); color: #fff; }
+  body.embedded #closeBtn { display: block; }
+</style>
+</head>
+<body>
+
+<div id="envWrap">
+
+  <!-- 信封 -->
+  <div class="env-title">
+    <div class="et1">MERRY CHRISTMAS</div>
+    <div class="et2">2 0 2 6</div>
+    <div class="et3">一封来自奶蛙的信</div>
+  </div>
+
+  <div id="envelope">
+    <div class="env-back"></div>
+    <div class="env-flap"></div>
+    <div class="env-body"></div>
+    <div class="seal">圣</div>
+  </div>
+
+  <!-- 卡片 -->
+  <div id="cardStage">
+    <div class="card" id="card">
+
+      <div class="face front">
+        <div class="merry">MERRY CHRISTMAS</div>
+        <div class="happy">圣诞快乐</div>
+        <div class="sub">· 奶 蛙 敬 上 ·</div>
+
+        <svg class="tree" id="tree" width="380" height="620" viewBox="0 0 380 620"></svg>
+
+        <div class="hero">
+          <img src="naiwa.png?v=10" alt="奶蛙">
+          <svg class="hat" viewBox="0 0 120 90">
+            <path d="M18 62 Q58 -8 100 44 Q78 52 18 62 Z" fill="#e03a3a"/>
+            <path d="M18 62 Q58 42 100 44 Q100 54 96 58 Q56 56 20 72 Z" fill="#c92b2b"/>
+            <rect x="6" y="58" width="106" height="16" rx="8" fill="#fff6f6"/>
+            <circle cx="103" cy="42" r="11" fill="#fff6f6"/>
+          </svg>
+        </div>
+
+        <div class="cover-line"></div>
+        <div class="bless">雪落在树上，灯亮在窗前，<br>愿今晚的你，被温柔围住。</div>
+        <div class="sign">—— 奶蛙 · 2026 圣诞</div>
+      </div>
+
+      <div class="face back">
+        <div class="inner-title">给 你 的 祝 福</div>
+        <div class="inner-line"></div>
+
+        <div class="inner-text">
+          亲爱的朋友：<br><br>
+          这一年辛苦啦。<br>
+          谢谢你在每个赶不完工的深夜、<br>
+          每个想摆烂的清晨，<br>
+          都还愿意再试一次。<br><br>
+          新的一年，<b>愿你</b>——<br>
+          想吃的都吃到，想见的人都见到；<br>
+          掉头发少一点，笑起来多一点；<br>
+          难过的时候，有个肩膀可以靠；<br>
+          开心的时候，有人陪你一起傻笑。
+        </div>
+
+        <div class="coupon-head">附 赠 三 张 券 · 永 久 有 效</div>
+
+        <div class="coupons">
+          <div class="coupon">
+            <div class="c-no">NO.01</div>
+            <div class="c-name">陪吃一顿</div>
+            <div class="c-desc">火锅 / 烤肉 / 随便点</div>
+            <div class="c-foot">出示本卡即可</div>
+          </div>
+          <div class="coupon">
+            <div class="c-no">NO.02</div>
+            <div class="c-name">陪聊一晚</div>
+            <div class="c-desc">吐槽 / 发疯 / 废话都行</div>
+            <div class="c-foot">24 小时待机</div>
+          </div>
+          <div class="coupon">
+            <div class="c-no">NO.03</div>
+            <div class="c-name">随时抱住</div>
+            <div class="c-desc">不限次数 · 不需理由</div>
+            <div class="c-foot">长期有效</div>
+          </div>
+        </div>
+
+        <div class="inner-ps">P.S. 券可以不用，但话一定要收下：<br>你比自己以为的，要好得多。</div>
+
+        <div class="stamp">2026<br>12 · 25</div>
+
+        <div class="inner-sign">奶蛙 敬上<br>2026.12.25</div>
+        <div class="wax">圣</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="hint">点击信封 · 打开贺卡</div>
+<button id="musicBtn" type="button">🔊 音乐</button>
+<button id="closeBtn" type="button">✕ 返回圣诞树</button>
+
+<script>
+/* ================= 是否被内嵌 ================= */
+const EMBED = /[?&]embed=1/.test(location.search);
+if (EMBED) document.body.classList.add('embedded');
+
+document.getElementById('closeBtn').addEventListener('click', function () {
+  stopMusic();
+  try { parent.postMessage('closeCard', '*'); } catch (e) {}
+});
+
+/* ================= 卡内小圣诞树 ================= */
+const NS = 'http://www.w3.org/2000/svg';
+const tree = document.getElementById('tree');
+const CX = 190;
+const TIERS = [
+  { apex: 40,  base: 190, hw: 92 },
+  { apex: 120, base: 300, hw: 124 },
+  { apex: 200, base: 410, hw: 154 },
+  { apex: 290, base: 520, hw: 178 },
+  { apex: 370, base: 606, hw: 190 }
+];
+function el(tag, attrs) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+const defs = document.createElementNS(NS, 'defs');
+tree.appendChild(defs);
+defs.innerHTML = `
+  <radialGradient id="cg" cx="50%" cy="38%" r="60%">
+    <stop offset="0%" stop-color="#ffbf5e" stop-opacity=".38"/>
+    <stop offset="60%" stop-color="#ff9a2e" stop-opacity=".12"/>
+    <stop offset="100%" stop-color="#ff8a1a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fffbe0"/><stop offset="45%" stop-color="#ffd85e"/>
+    <stop offset="100%" stop-color="#e8a41c"/>
+  </linearGradient>
+  <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fffdf0"/><stop offset="35%" stop-color="#ffe9a8"/>
+    <stop offset="100%" stop-color="#ffb347" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="tg" x1="0" y1="0" x2="0.2" y2="1">
+    <stop offset="0%" stop-color="#2f7a4f"/><stop offset="60%" stop-color="#175039"/>
+    <stop offset="100%" stop-color="#07211a"/>
+  </linearGradient>
+`;
+tree.appendChild(el('ellipse', { cx: CX, cy: 360, rx: 190, ry: 240, fill: 'url(#cg)' }));
+
+TIERS.forEach(function (t) {
+  const d = 'M' + CX + ',' + t.apex + ' L' + (CX + t.hw) + ',' + t.base +
+            ' Q' + CX + ',' + (t.base + 16) + ' ' + (CX - t.hw) + ',' + t.base + ' Z';
+  tree.appendChild(el('path', { d: d, fill: 'url(#tg)' }));
+  tree.appendChild(el('path', { d: d, fill: 'none', stroke: '#5fd39a', 'stroke-width': .8, opacity: .25 }));
+  tree.appendChild(el('path', {
+    d: 'M' + (CX - t.hw) + ',' + t.base + ' Q' + CX + ',' + (t.base + 16) + ' ' + (CX + t.hw) + ',' + t.base,
+    fill: 'none', stroke: '#ffcf7a', 'stroke-width': 1.1, opacity: .22, 'stroke-linecap': 'round'
+  }));
+});
+
+for (let i = 0; i < 120; i++) {
+  const t = TIERS[Math.floor(Math.random() * TIERS.length)];
+  const k = Math.random();
+  const y = t.apex + (t.base - t.apex) * k;
+  const hw = t.hw * Math.min(k * 1.3, 1) * 0.9;
+  const x = CX + (Math.random() * 2 - 1) * hw;
+  tree.appendChild(el('circle', { cx: x, cy: y, r: 5, fill: 'url(#bg)', opacity: .5 }));
+  const c = el('circle', { cx: x, cy: y, r: .9 + Math.random() * 1.4, fill: '#fff6d0' });
+  c.style.animation = 'tw ' + (1.8 + Math.random() * 2).toFixed(2) + 's infinite';
+  tree.appendChild(c);
+}
+
+(function () {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    const r = i % 2 === 0 ? 22 : 9;
+    pts.push((CX + r * Math.cos(a)).toFixed(1) + ',' + (26 + r * Math.sin(a)).toFixed(1));
+  }
+  tree.appendChild(el('polygon', {
+    points: pts.join(' '), fill: 'url(#sg)', stroke: '#fff6cf', 'stroke-width': .8,
+    filter: 'drop-shadow(0 0 10px rgba(255,214,102,.9))'
+  }));
+})();
+
+/* ================= 卡内挂饰 ================= */
+const ROWS = [
+  { y: 148, n: 1, d: 0,  h: 44 },
+  { y: 234, n: 2, d: 82, h: 47 },
+  { y: 326, n: 3, d: 84, h: 50 },
+  { y: 424, n: 4, d: 80, h: 53 }
+];
+const front = document.querySelector('.front');
+ROWS.forEach(function (row, ri) {
+  for (let k = 0; k < row.n; k++) {
+    const xOff = (k - (row.n - 1) / 2) * row.d;
+    const w = row.h / 1.985;
+    const d = document.createElement('div');
+    d.className = 'orn';
+    d.style.left = 'calc(50% + ' + xOff + 'px)';
+    d.style.marginLeft = (-w / 2) + 'px';
+    d.style.top = (176 + row.y - row.h * 0.55) + 'px';
+    d.style.width = w + 'px';
+    d.style.zIndex = 10 + ri * 3 + k;
+    d.style.animationDuration = (3.4 + (k % 3) * 0.4) + 's';
+    d.style.animationDelay = (-(k % 4) * 0.5) + 's';
+    d.innerHTML =
+      '<div class="str" style="height:' + (row.h * 0.3) + 'px"></div>' +
+      '<div class="hook"></div>' +
+      '<img src="naiwa.png?v=10" alt="" style="height:' + row.h + 'px">';
+    front.appendChild(d);
+  }
+});
+
+/* ================= 背景雪 / 星 ================= */
+const FLAKES = ['❄', '❅', '❆', '•'];
+for (let i = 0; i < 70; i++) {
+  const f = document.createElement('div');
+  f.className = 'flake';
+  f.textContent = FLAKES[Math.floor(Math.random() * FLAKES.length)];
+  f.style.left = Math.random() * 100 + 'vw';
+  f.style.fontSize = (Math.random() * 12 + 7) + 'px';
+  f.style.animationDuration = (Math.random() * 9 + 8) + 's';
+  f.style.animationDelay = (Math.random() * 10) + 's';
+  f.style.opacity = Math.random() * 0.55 + 0.3;
+  document.body.appendChild(f);
+}
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement('div');
+  s.className = 'star-dot';
+  const sz = Math.random() * 2 + .8;
+  s.style.width = s.style.height = sz + 'px';
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.top = Math.random() * 100 + 'vh';
+  s.style.animationDelay = (Math.random() * 3) + 's';
+  document.body.appendChild(s);
+}
+
+/* ================= 开信封 / 翻卡 ================= */
+const envelope = document.getElementById('envelope');
+const card = document.getElementById('card');
+const hint = document.getElementById('hint');
+let opened = false;
+
+envelope.addEventListener('click', function () {
+  if (opened) return;
+  opened = true;
+  document.body.classList.add('opened');
+  revealCard();
+  hint.textContent = '点一下贺卡 · 翻到里面';
+  try { startMusic(); } catch (err) {}   /* 用户手势里启动音乐 */
+  document.getElementById('musicBtn').textContent = '🔊 音乐';
+});
+
+function revealCard() {
+  const stage = document.getElementById('cardStage');
+  stage.style.zIndex = 40;
+  const t0 = performance.now(), dur = 1050;
+  function step() {
+    const p = Math.min((performance.now() - t0) / dur, 1);
+    const e = 1 - Math.pow(1 - p, 2.6);
+    const y = 300 * (1 - e);
+    const sc = 0.26 + 0.74 * e;
+    stage.style.opacity = Math.min(p * 3, 1).toFixed(3);
+    stage.style.transform = 'translate(-50%,-50%) translateY(' + y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+    if (p < 1) setTimeout(step, 16);
+  }
+  step();
+}
+
+card.addEventListener('click', function () {
+  if (!opened) return;
+  card.classList.toggle('flipped');
+  hint.textContent = card.classList.contains('flipped') ? '再点一下 · 回到封面' : '点一下贺卡 · 翻到里面';
+});
+
+/* ================= 《铃儿响叮当》多声部合成 ================= */
+const NOTE = {
+  C2: 65.41, F2: 87.31, G2: 98.00,
+  C3: 130.81, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+  C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00,
+  B4: 493.88, C5: 523.25, D5: 587.33
+};
+
+/* 每小节 4 拍的主旋律 */
+const MELODY = [
+  [['E4',1],['E4',1],['E4',2]],
+  [['E4',1],['E4',1],['E4',2]],
+  [['E4',1],['G4',1],['C4',1],['D4',1]],
+  [['E4',4]],
+  [['F4',1],['F4',1],['F4',2]],
+  [['F4',1],['E4',1],['E4',2]],
+  [['E4',1],['D4',1],['D4',1],['E4',1]],
+  [['D4',2],['G4',2]],
+  [['E4',1],['E4',1],['E4',2]],
+  [['E4',1],['E4',1],['E4',2]],
+  [['E4',1],['G4',1],['C4',1],['D4',1]],
+  [['E4',4]],
+  [['F4',1],['F4',1],['F4',2]],
+  [['F4',1],['E4',1],['E4',2]],
+  [['E4',1],['G4',1],['G4',1],['F4',1]],
+  [['D4',2],['C4',2]]
+];
+
+/* 每小节的和弦 */
+const CHORDS = {
+  C: { pad: ['C3','E3','G3'], bass: 'C2' },
+  F: { pad: ['F3','A3','C4'], bass: 'F2' },
+  G: { pad: ['G3','B3','D4'], bass: 'G2' }
+};
+const PROG = ['C','C','C','C','F','C','G','G','C','C','C','C','F','C','G','C'];
+
+const BEAT = 0.44;
+const BAR = BEAT * 4;
+
+let ctx = null, master = null, wet = null, musicOn = false, loopTimer = null;
+
+function makeIR(seconds, decay) {
+  const rate = ctx.sampleRate, len = Math.floor(rate * seconds);
+  const buf = ctx.createBuffer(2, len, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+  }
+  return buf;
+}
+
+function ensureCtx() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  master = ctx.createGain();
+  master.gain.value = 0.16;
+  master.connect(ctx.destination);
+
+  const conv = ctx.createConvolver();
+  conv.buffer = makeIR(2.4, 2.8);
+  wet = ctx.createGain();
+  wet.gain.value = 0.30;
+  master.connect(conv);
+  conv.connect(wet);
+  wet.connect(ctx.destination);
+}
+
+/* 主旋律：锯齿波 + 三角波，带低通与延音 */
+function lead(freq, when, dur) {
+  const g = ctx.createGain();
+  const peak = 0.42, sus = 0.26;
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(peak, when + 0.025);
+  g.gain.setTargetAtTime(sus, when + 0.06, 0.18);
+  g.gain.setTargetAtTime(0.0001, when + Math.max(0.12, dur - 0.06), 0.09);
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(2600, when);
+  lp.Q.value = 0.6;
+
+  const o1 = ctx.createOscillator();
+  o1.type = 'sawtooth';
+  o1.frequency.value = freq;
+
+  const o2 = ctx.createOscillator();
+  o2.type = 'triangle';
+  o2.frequency.value = freq * 1.004;
+
+  const g2 = ctx.createGain();
+  g2.gain.value = 0.55;
+
+  o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(master);
+  o1.start(when); o2.start(when);
+  o1.stop(when + dur + 0.5); o2.stop(when + dur + 0.5);
+}
+
+/* 铺底和弦：正弦，慢起慢收 */
+function pad(freqs, when, dur) {
+  freqs.forEach(function (fr) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(0.035, when + 0.28);
+    g.gain.setValueAtTime(0.035, when + dur - 0.35);
+    g.gain.linearRampToValueAtTime(0.0001, when + dur);
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = fr;
+    o.connect(g); g.connect(master);
+    o.start(when); o.stop(when + dur + 0.1);
+  });
+}
+
+/* 低音 */
+function bass(freq, when, dur) {
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.5, when + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + dur * 0.85);
+  const o = ctx.createOscillator();
+  o.type = 'sine';
+  o.frequency.value = freq;
+  const o2 = ctx.createOscillator();
+  o2.type = 'triangle';
+  o2.frequency.value = freq * 2;
+  const g2 = ctx.createGain();
+  g2.gain.value = 0.22;
+  o2.connect(g2); g2.connect(g);
+  o.connect(g); g.connect(master);
+  o.start(when); o.stop(when + dur);
+  o2.start(when); o2.stop(when + dur);
+}
+
+function scheduleAll(startAt) {
+  let t = startAt;
+  for (let i = 0; i < MELODY.length; i++) {
+    const barStart = t;
+    const c = CHORDS[PROG[i]];
+
+    pad(c.pad.map(function (n) { return NOTE[n]; }), barStart, BAR);
+    bass(NOTE[c.bass], barStart, BAR * 0.45);
+    bass(NOTE[c.bass], barStart + BAR * 0.5, BAR * 0.45);
+
+    let bt = barStart;
+    MELODY[i].forEach(function (n) {
+      lead(NOTE[n[0]], bt, n[1] * BEAT * 0.95);
+      bt += n[1] * BEAT;
+    });
+    t = barStart + BAR;
+  }
+  return t;
+}
+
+function scheduleLoop() {
+  if (!musicOn) return;
+  const end = scheduleAll(ctx.currentTime + 0.12);
+  const wait = Math.max(400, (end - ctx.currentTime) * 1000 - 60);
+  loopTimer = setTimeout(scheduleLoop, wait);
+}
+
+function startMusic() {
+  if (musicOn) return;
+  ensureCtx();
+  musicOn = true;
+  master.gain.setTargetAtTime(0.16, ctx.currentTime, 0.3);
+  scheduleLoop();
+}
+
+function stopMusic() {
+  musicOn = false;
+  clearTimeout(loopTimer);
+  if (ctx && master) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+}
+
+const musicBtn = document.getElementById('musicBtn');
+musicBtn.addEventListener('click', function (e) {
+  e.stopPropagation();
+  if (!opened) { opened = true; document.body.classList.add('opened'); revealCard(); }
+  if (musicOn) { stopMusic(); musicBtn.textContent = '🔇 静音'; }
+  else { try { startMusic(); } catch (err) {} musicBtn.textContent = '🔊 音乐'; }
+});
+
+/* ================= 自适应 ================= */
+function fit() {
+  const k = Math.min(window.innerWidth / 860, window.innerHeight / 1180, 1);
+  document.getElementById('envWrap').style.transform =
+    'translate(-50%,-50%) scale(' + k + ')';
+}
+window.addEventListener('resize', fit);
+fit();
+setTimeout(fit, 150);
+setTimeout(fit, 500);
+setTimeout(fit, 1200);
+</script>
+</body>
+</html>
